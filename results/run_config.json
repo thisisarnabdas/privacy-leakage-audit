@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    "heart",
+    "breast",
+    "diabetes"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "epsilons": [
+    0.5,
+    1.0,
+    3.0,
+    8.0
+  ],
+  "models": [
+    "logreg",
+    "rf",
+    "mlp",
+    "dp_logreg",
+    "dp_mlp"
+  ],
+  "max_rows_diabetes": 15000,
+  "delta": 1e-05,
+  "overwrite_results": false,
+  "completed_utc": "2026-12-20T19:42:21.501432+00:00",
+  "elapsed_seconds": 258.65,
+  "per_run_rows": 165
+}

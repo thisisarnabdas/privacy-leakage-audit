@@ -1,0 +1,28 @@
+# Python virtual environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter checkpoints and logs
+.ipynb_checkpoints/
+notebook_exec.log
+.ruff_cache/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Raw and large data: not committed. Re-create the UCI files with
+# `python scripts/download_data.py`; data/processed/ holds cached samples
+# derived from the raw data. (Breast Cancer Wisconsin ships with scikit-learn,
+# so it needs no download.) results/ and report/ are tracked.
+data/raw/
+data/processed/

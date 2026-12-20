@@ -1,0 +1,25 @@
+# Core dependencies for the privacy leakage audit.
+# Pinned to the versions installed in the audit environment
+# (Python 3.12, Windows, CPU-only PyTorch).
+#
+# PyTorch CPU wheel: the audit runs on CPU and was developed with the CPU-only
+# build `torch==2.16.0+cpu`. To avoid downloading large CUDA wheels, install
+# PyTorch from the CPU index first; pip then treats `torch==2.16.0` below as
+# already satisfied:
+#   pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+# A plain `pip install -r requirements.txt` also works and installs the default
+# `torch==2.16.0` wheel for your platform.
+
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
+scipy==1.18.1
+torch==2.16.0
+opacus==1.6.0
+
+# Notebook execution and kernel registration
+nbformat==5.11.1
+nbclient==0.11.0
+nbconvert==7.18.0
+ipykernel==7.4.0

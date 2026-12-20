@@ -1,0 +1,411 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Engine, page geometry, and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,left=2.25cm,right=2.25cm,top=2.65cm,bottom=2.55cm,headheight=16pt,headsep=0.45cm,footskip=1.0cm]{geometry}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.9]{FiraSans}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,colortbl,multirow}
+\usepackage{amsmath}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fontawesome5}
+
+% ---------------------------------------------------------------------------
+% Palette and hyperlinks
+% ---------------------------------------------------------------------------
+\definecolor{cprimary}{HTML}{17324D}
+\definecolor{caccent}{HTML}{0F6E78}
+\definecolor{cgold}{HTML}{B7791F}
+\definecolor{cmuted}{HTML}{566675}
+\definecolor{clight}{HTML}{F2F6F9}
+\definecolor{cmint}{HTML}{EAF4F3}
+\definecolor{csand}{HTML}{FBF6EC}
+\definecolor{cline}{HTML}{D6DEE6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cprimary,
+  citecolor=caccent,
+  urlcolor=caccent,
+  pdftitle={Privacy Leakage Audit for Clinical Prediction Models},
+  pdfauthor={Arnab Das},
+  pdfsubject={Membership inference, DP-SGD, and subgroup fairness on tabular clinical data},
+  bookmarksnumbered=true
+}
+
+% ---------------------------------------------------------------------------
+% Section and caption styling
+% ---------------------------------------------------------------------------
+\titleformat{\section}[hang]
+  {\sffamily\Large\bfseries\color{cprimary}}
+  {\colorbox{cprimary}{\makebox[1.55em]{\color{white}\thesection}}}
+  {0.65em}{}
+\titlespacing*{\section}{0pt}{1.35em plus .2em minus .2em}{0.65em}
+
+\titleformat{\subsection}[hang]
+  {\sffamily\large\bfseries\color{caccent}}
+  {\thesubsection}{0.55em}{}
+\titlespacing*{\subsection}{0pt}{1.05em plus .2em minus .2em}{0.38em}
+
+\captionsetup{
+  font=small,
+  labelfont={sf,bf,color=cprimary},
+  labelsep=period,
+  skip=6pt
+}
+\captionsetup[table]{position=top}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.16}
+
+% ---------------------------------------------------------------------------
+% Headers and footers
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{cline}\hrule height \headrulewidth width \headwidth}}
+\fancyhead[L]{\sffamily\footnotesize\color{cmuted}Privacy Leakage Audit for Clinical Prediction Models}
+\fancyhead[R]{\sffamily\footnotesize\color{cmuted}Arnab Das}
+\fancyfoot[C]{\sffamily\footnotesize\color{cmuted}\thepage\ / \pageref{LastPage}}
+\fancypagestyle{firstpage}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\sffamily\footnotesize\color{cmuted}\thepage\ / \pageref{LastPage}}%
+}
+
+% ---------------------------------------------------------------------------
+% Callout boxes and code blocks
+% ---------------------------------------------------------------------------
+\newtcolorbox{keybox}[1]{%
+  enhanced, breakable,
+  colback=cmint, colframe=cmint, boxrule=0pt, arc=1.5mm,
+  borderline west={3pt}{0pt}{caccent},
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  before upper={\textcolor{caccent}{\sffamily\bfseries #1}\par\vspace{2pt}}
+}
+
+\newtcolorbox{notebox}[1]{%
+  enhanced, breakable,
+  colback=csand, colframe=csand, boxrule=0pt, arc=1.5mm,
+  borderline west={3pt}{0pt}{cgold},
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  before upper={\textcolor{cgold}{\sffamily\bfseries #1}\par\vspace{2pt}}
+}
+
+\newtcolorbox{codebox}{%
+  enhanced, breakable,
+  colback=clight, colframe=clight, boxrule=0pt, arc=1.2mm,
+  left=3mm, right=3mm, top=2.2mm, bottom=2.2mm,
+  fontupper=\ttfamily\footnotesize
+}
+
+% Table helpers
+\newcommand{\thead}[1]{\textcolor{white}{\sffamily\bfseries #1}}
+\newcommand{\tsize}{\footnotesize\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.07}}
+\newcommand{\model}[1]{\texttt{#1}}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+% ---------------------------------------------------------------------------
+% Title block
+% ---------------------------------------------------------------------------
+\begin{tcolorbox}[enhanced, colback=cprimary, colframe=cprimary, arc=3mm, left=7mm, right=7mm, top=7mm, bottom=6.5mm, boxrule=0pt]
+{\color{white}\sffamily\bfseries\fontsize{23}{28}\selectfont Privacy Leakage Audit for Clinical Prediction Models\par}
+\vspace{4pt}
+{\color{white!82!caccent}\sffamily\large Membership Inference, DP-SGD, and Subgroup Fairness on Tabular Clinical Data\par}
+\vspace{10pt}
+{\color{white}\small\sffamily\faUser\ Arnab Das\quad\textcolor{white!45!cprimary}{|}\quad Independent Research Project\quad\textcolor{white!45!cprimary}{|}\quad December 2026\quad\textcolor{white!45!cprimary}{|}\quad GPLv3}
+\end{tcolorbox}
+
+\vspace{2pt}
+\begin{keybox}{At a glance}
+\begin{itemize}[leftmargin=1.1em, itemsep=2pt, topsep=2pt, label=\textcolor{caccent}{\small\faCircle}]
+\item A loss-threshold membership inference attack separated training rows from test rows for the random forest on all three datasets: MIA AUC was $0.725 \pm 0.017$ on Heart disease, $0.602 \pm 0.037$ on Breast cancer, and $0.757 \pm 0.005$ on Diabetes. Non-private logistic regression and the MLP stayed between $0.501$ and $0.521$, close to the $0.5$ chance level.
+\item The largest accuracy drops appeared at $\varepsilon = 0.5$ on Heart disease and Breast cancer, and accuracy recovered toward non-private levels by $\varepsilon \in \{3, 8\}$. On Diabetes, ROC AUC remained $0.588$ to $0.605$ for \model{dp\_logreg} and $0.596$ to $0.600$ for \model{dp\_mlp}, and MIA AUC for both DP models stayed between $0.501$ and $0.541$ across every dataset and privacy budget.
+\item On Diabetes, race TPR gaps were large across all models ($0.574$ to $0.815$, with standard deviations from $0.226$ to $0.390$), whereas gender TPR gaps were smaller ($0.025$ to $0.077$). Variation across five seeds is too large to support a directional claim that DP-SGD improves or worsens subgroup fairness.
+\end{itemize}
+\end{keybox}
+
+\section{Introduction}
+
+Clinical prediction models are increasingly trained on patient-level records that cannot be shared or inspected freely. A model that memorizes its training data can reveal whether a particular patient contributed to that data, even when the raw records remain protected \cite{shokri2017mia,yeom2018privacy,carlini2022mia}. This membership leakage makes privacy a property of the learning procedure as well as a policy attached to a deployed application. Differential privacy offers a formal route to bound how much any single training record can influence a released model, and DP-SGD is the standard gradient-based mechanism for training neural networks under such a bound \cite{abadi2016dp}.
+
+Privacy guarantees alone do not answer three practical questions for small clinical datasets. First, how much membership information can a simple, label-aware attack recover from common non-private models? Second, how much predictive utility does DP-SGD cost at realistic privacy budgets on datasets with only hundreds or thousands of rows? Third, do the subgroup gaps that matter in clinical deployment change under private training, and can those changes be distinguished from sampling variation? This report addresses these questions with a reproducible audit on three public tabular datasets.
+
+The audit makes three modest contributions. It provides a reproducible evaluation pipeline for membership leakage, validation-selected decision thresholds, and subgroup fairness gaps under a shared 70/15/15 split protocol. It reports DP-SGD results for two model families across four privacy budgets and five random seeds, with the accountant's reported $\varepsilon$ recorded for each run. It also shows where the evidence is strong and where it is not: the random forest leaks clearly under a simple attack, the non-private logistic and MLP baselines do not, and the Diabetes fairness gaps are large but too uncertain to support directional claims about privacy and fairness.
+
+\section{Background and Related Work}
+
+\paragraph{Membership inference.}
+Membership inference attacks ask whether a specific record was used to train a model. Shokri et al.\ framed the problem for black-box models trained on structured data and introduced shadow-model attacks \cite{shokri2017mia}. Yeom et al.\ showed that overfitting is closely connected to membership risk and that a simple loss-based attack can succeed when a model fits its training data more closely than unseen examples \cite{yeom2018privacy}. Carlini et al.\ later developed likelihood-ratio attacks that sharpen membership inference for deep models \cite{carlini2022mia}. This report uses a loss-threshold attack because it is transparent, requires only black-box query access to predicted probabilities, and gives a conservative baseline for the small tabular models considered here.
+
+\paragraph{DP-SGD and privacy accounting.}
+Differentially private stochastic gradient descent clips each per-example gradient to a bounded norm, adds calibrated Gaussian noise, and tracks the cumulative privacy loss through an accountant \cite{abadi2016dp}. Opacus implements this pipeline in PyTorch with support for Poisson sampling and Rényi differential privacy accounting \cite{yousefpour2021opacus}. A DP guarantee is a worst-case statement about the influence of one record under the mechanism's assumptions; it does not by itself guarantee high accuracy, low empirical attack success under every attack, or equitable performance across subgroups.
+
+\paragraph{Leakage, reproducibility, and fairness.}
+Concerns about leakage extend beyond deliberate attacks. Kapoor and Narayanan document how data leakage and other evaluation failures have produced overly optimistic results across machine-learning-based science, which motivates train-only preprocessing, untouched test splits, and explicit validation-based tuning \cite{kapoor2023leakage}. The broader security and privacy literature likewise treats evaluation assumptions as part of the threat model \cite{papernot2018sok}. Fairness adds a complementary concern: a model can be accurate overall while its true positive rates differ substantially across demographic groups. This audit reports subgroup TPR and FPR gaps alongside leakage, but treats them as descriptive because the test splits are small.
+
+\section{Data and Methods}
+
+\subsection{Datasets}
+
+Three public tabular datasets are used (Table~\ref{tab:data}). UCI Heart Disease (Cleveland) contains 303 patient records; the positive class is the presence of heart disease, and sex defines the fairness group \cite{uci_heart}. Breast Cancer Wisconsin (Diagnostic) contains 569 records; the positive class is a malignant tumor, and the scikit-learn copy contains no sensitive attribute \cite{uci_breast,pedregosa2011sklearn}. Diabetes 130-US hospitals contains 101,766 inpatient encounters from 1999 to 2008 \cite{uci_diabetes}. After sorting encounters by patient identifier and retaining only the first encounter per patient, a fixed stratified sample of 15,000 patients (sampling seed 2026) is used. The positive class is readmission within 30 days, and gender and race define the fairness groups.
+
+\begin{table}[htbp]
+\centering
+\tsize
+\caption{Datasets used in the audit. Sensitive attributes define evaluation groups only and are excluded from model features.}
+\label{tab:data}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.8cm}@{}}
+\toprule
+\rowcolor{cprimary}\thead{Dataset} & \thead{Size used} & \thead{Target (positive class)} & \thead{Sensitive groups} & \thead{Prevalence} \\
+\midrule
+UCI Heart Disease (Cleveland) & 303 rows & Presence of heart disease (\texttt{num > 0}) & Sex (female, male) & 45.9\% \\
+Breast Cancer Wisconsin (Diagnostic) & 569 rows & Malignant tumor & None available & 37.3\% \\
+Diabetes 130-US hospitals & 15,000 patients (one encounter each) & Readmission within 30 days & Gender; race & 8.8\% \\
+\bottomrule
+\end{tabularx}
+\vspace{-2pt}
+\begin{flushleft}\footnotesize\color{cmuted}
+Notes: Prevalences are full-dataset rates for Heart and Breast, and the rate in the 15,000-patient Diabetes sample. The Diabetes sample is drawn after patient-level de-duplication and is fixed across split seeds.
+\end{flushleft}
+\end{table}
+
+\subsection{Splits, preprocessing, and decision thresholds}
+
+Each dataset is divided into training, validation, and test subsets in a 70/15/15 ratio with stratification on the outcome. The split is repeated with five random seeds (0 through 4). Training rows are the members of the membership inference attack, and held-out test rows are the non-members. No test row is used for imputation, scaling, encoding, early stopping, threshold selection, or model fitting.
+
+Numeric features are median-imputed and standardized; categorical features are constant-imputed and one-hot encoded with unknown categories ignored. All preprocessing statistics are fitted on the training split and applied unchanged to validation and test rows. Race and gender in Diabetes, and sex in Heart Disease, are kept only as group labels for the fairness evaluation and are not included in the feature matrix. The Diabetes sample is de-duplicated by patient before splitting, so the same patient cannot appear in both training and test sets.
+
+For every fitted model, a binary decision threshold is selected on the validation split by maximizing Youden's $J = \mathrm{TPR} - \mathrm{FPR}$ and then applied once to the test split. This step matters for the imbalanced Diabetes outcome. A fixed threshold of 0.5 would label almost every patient as not readmitted, which would make accuracy close to the majority-class rate and hide subgroup differences.
+
+\subsection{Models and DP-SGD}
+
+Three non-private baselines and two DP models are compared. \model{logreg} is an L2-regularized logistic regression with $\text{alpha} = 1.0$ (the scikit-learn 1.10 regularization parameter, equivalent to $C = 1.0$), fitted with the L-BFGS solver \cite{pedregosa2011sklearn}. \model{rf} is a random forest with 200 trees and a minimum leaf size of one. \model{mlp} is a two-hidden-layer perceptron with 64 and 32 ReLU units, trained with Adam (learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 256) for at most 80 epochs, with early stopping on validation loss (patience 12) and restoration of the best validation weights. \model{dp\_logreg} and \model{dp\_mlp} use the same linear and 64-32 architectures, respectively, and are trained with DP-SGD through Opacus using Rényi differential privacy accounting \cite{yousefpour2021opacus}.
+
+At each DP step, per-example gradients are clipped to a maximum $\ell_2$ norm $C = 1.0$ and Gaussian noise with standard deviation $\sigma C$ is added before the parameter update:
+\begin{equation}
+\theta_{t+1} = \theta_t - \eta \left( \frac{1}{B} \sum_{i \in B} \operatorname{clip}_C\!\left(\nabla_\theta \ell(\theta_t; x_i, y_i)\right) + \mathcal{N}\!\left(0, \sigma^2 C^2 I\right) \right),
+\label{eq:dpsgd}
+\end{equation}
+where $B$ is the batch, $\eta$ is the learning rate, and $\sigma$ is calibrated by the accountant. DP runs use SGD without momentum, Poisson sampling, a fixed epoch budget, $\delta = 10^{-5}$, and target budgets $\varepsilon \in \{0.5, 1, 3, 8\}$. The accountant's reported $\varepsilon$ is close to the target (within about $0.01$ for most runs) and is recorded alongside each result. Hyperparameter tiers are based on training size: \model{dp\_logreg} uses learning rate 0.5 with 40 epochs and batch 64 for at most 1,000 training rows, 40 epochs and batch 128 up to 5,000 rows, and 20 epochs and batch 512 above 5,000 rows; \model{dp\_mlp} uses learning rate 0.1 with 30 epochs and batches of 64, 128, and 512 for the same three tiers.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\scriptsize, align=center, rounded corners=1.6pt, minimum height=1.35cm, text width=2.95cm, inner sep=4pt},
+  arrow/.style={-{Latex[length=2.2mm]}, draw=caccent, line width=0.7pt}
+]
+\node[fill=clight, draw=cline] (data) at (0,0) {\textbf{Public clinical data}\\Heart, Breast, Diabetes};
+\node[fill=clight, draw=cline] (split) at (3.9,0) {\textbf{Stratified splits}\\70/15/15, five seeds};
+\node[fill=clight, draw=cline] (models) at (7.8,0) {\textbf{Models}\\logreg, rf, mlp\\dp\_logreg, dp\_mlp};
+\node[fill=cmint, draw=cmint] (eval) at (11.7,0) {\textbf{Evaluation}\\accuracy, ROC AUC, MIA\\subgroup TPR/FPR gaps};
+\draw[arrow] (data) -- (split);
+\draw[arrow] (split) -- (models);
+\draw[arrow] (models) -- (eval);
+\end{tikzpicture}
+\caption{Audit pipeline. Sensitive attributes are withheld from model features and used only to define the evaluation groups. The decision threshold is selected on the validation split and applied to the untouched test split.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Membership inference attack}
+
+The attack assigns each example a score equal to the negative log-likelihood of its true label under the trained model:
+\begin{equation}
+s(x, y) = -\ell(\theta; x, y) = -\left[ y \log p_\theta(y = 1 \mid x) + (1 - y) \log \left(1 - p_\theta(y = 1 \mid x)\right) \right].
+\label{eq:mia}
+\end{equation}
+A training member usually has lower loss than an unseen example, so a larger score is treated as stronger evidence of membership. Member scores from the training split and non-member scores from the test split are ranked together. The audit reports the area under the ROC curve (MIA AUC) and the true positive rate at a 1\% false positive rate (TPR@1\%). Random ranking yields MIA AUC $= 0.5$ and TPR@1\% $= 0.01$; larger values indicate more leakage recovered by this attack. The attacker knows the labels and predicted probabilities for known training and test rows, but uses no shadow models or auxiliary data. This is a simple loss-threshold attack, not an adaptive or worst-case adversary, so a low score does not prove privacy.
+
+\subsection{Fairness metrics}
+
+For each model and sensitive attribute, per-group TPR and FPR are computed on the test split at the validation-selected threshold. A subgroup contributes only when it contains at least 20 test rows and both positive and negative examples. The TPR gap is the difference between the largest and smallest valid subgroup TPR; the FPR gap is defined in the same way. These gaps are descriptive summaries of test-set behavior, not causal estimates of harm.
+
+\section{Results}
+
+All values are means and sample standard deviations (ddof $= 1$) across five seeds. Full per-run results are provided in \texttt{results/metrics.csv}, with aggregated values in \texttt{results/summary.csv}. For attack metrics, chance is MIA AUC $= 0.5$ and TPR@1\% $= 0.01$.
+
+\subsection{Non-private baselines and membership leakage}
+
+Table~\ref{tab:baselines} reports the non-private results. Test accuracy and ROC AUC were high on Heart disease and Breast cancer. On Heart disease, non-private models reached 0.809 to 0.848 accuracy and 0.887 to 0.908 ROC AUC; on Breast cancer they reached 0.935 to 0.951 accuracy and 0.981 to 0.992 ROC AUC. Diabetes was substantially harder, with accuracy between 0.633 and 0.654 and ROC AUC between 0.606 and 0.646. These accuracy values lie below the 0.912 majority-class rate because the validation-selected thresholds favor balanced sensitivity and specificity; ROC AUC is the more informative utility summary on that dataset.
+
+The membership results separated the models clearly. Non-private logistic regression and the MLP stayed close to chance on every dataset, with MIA AUC between 0.501 and 0.521. The random forest was the exception: its MIA AUC was $0.725 \pm 0.017$ on Heart disease, $0.602 \pm 0.037$ on Breast cancer, and $0.757 \pm 0.005$ on Diabetes. The corresponding TPR at 1\% FPR was $0.029 \pm 0.039$, $0.015 \pm 0.004$, and $0.056 \pm 0.012$, compared with $0.009$ to $0.038$ for the other two baselines. Because the attack ranks examples by negative log-likelihood, this result is consistent with the random forest assigning lower-loss, more confident predictions to its training rows than to held-out rows. The logistic and MLP baselines show no comparable signal on these datasets under this attack.
+
+\begin{table}[htbp]
+\centering
+\tsize
+\caption{Non-private baselines across five seeds (mean $\pm$ standard deviation). Chance-level attack performance is MIA AUC $= 0.5$ and TPR@1\% $= 0.01$.}
+\label{tab:baselines}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\rowcolor{cprimary}\thead{Dataset} & \thead{Model} & \thead{Test accuracy} & \thead{ROC AUC} & \thead{MIA AUC} & \thead{MIA TPR@1\% FPR} \\
+\midrule
+Heart disease & \model{logreg} & 0.848 $\pm$ 0.046 & 0.896 $\pm$ 0.028 & 0.512 $\pm$ 0.048 & 0.038 $\pm$ 0.021 \\
+Heart disease & \model{mlp} & 0.809 $\pm$ 0.085 & 0.887 $\pm$ 0.036 & 0.521 $\pm$ 0.054 & 0.027 $\pm$ 0.024 \\
+Heart disease & \model{rf} & 0.822 $\pm$ 0.068 & 0.908 $\pm$ 0.033 & \textbf{0.725 $\pm$ 0.017} & 0.029 $\pm$ 0.039 \\
+\addlinespace
+Breast cancer & \model{logreg} & 0.951 $\pm$ 0.033 & 0.992 $\pm$ 0.006 & 0.517 $\pm$ 0.015 & 0.017 $\pm$ 0.009 \\
+Breast cancer & \model{mlp} & 0.949 $\pm$ 0.031 & 0.991 $\pm$ 0.005 & 0.518 $\pm$ 0.010 & 0.013 $\pm$ 0.006 \\
+Breast cancer & \model{rf} & 0.935 $\pm$ 0.028 & 0.981 $\pm$ 0.013 & \textbf{0.602 $\pm$ 0.037} & 0.015 $\pm$ 0.004 \\
+\addlinespace
+Diabetes (30-day readmission) & \model{logreg} & 0.654 $\pm$ 0.076 & 0.638 $\pm$ 0.027 & 0.501 $\pm$ 0.004 & 0.009 $\pm$ 0.002 \\
+Diabetes (30-day readmission) & \model{mlp} & 0.645 $\pm$ 0.087 & 0.646 $\pm$ 0.029 & 0.502 $\pm$ 0.003 & 0.010 $\pm$ 0.003 \\
+Diabetes (30-day readmission) & \model{rf} & 0.633 $\pm$ 0.058 & 0.606 $\pm$ 0.026 & \textbf{0.757 $\pm$ 0.005} & 0.056 $\pm$ 0.012 \\
+\bottomrule
+\end{tabular}
+\vspace{-2pt}
+\begin{flushleft}\footnotesize\color{cmuted}
+Notes: Bold MIA AUC values exceed 0.5 by more than one standard deviation across seeds. Tests use validation-selected thresholds; ROC AUC and attack metrics are threshold-free.
+\end{flushleft}
+\end{table}
+
+\subsection{Privacy, utility, and leakage under DP-SGD}
+
+Table~\ref{tab:dp} and Figure~\ref{fig:privacy} summarize the DP-SGD sweep. At the tightest budget, $\varepsilon = 0.5$, utility dropped relative to the non-private baselines on all three datasets. On Heart disease, both DP models reached $0.722$ accuracy at $\varepsilon = 0.5$ (standard deviations $0.086$ for \model{dp\_logreg} and $0.076$ for \model{dp\_mlp}), compared with $0.809 \pm 0.085$ for the non-private MLP and $0.848 \pm 0.046$ for logistic regression. Accuracy recovered to a range of $0.826$ to $0.835$ across the two DP models and the $\varepsilon \in \{3, 8\}$ budgets, close to the non-private range. On Breast cancer, accuracy at $\varepsilon = 0.5$ was $0.858 \pm 0.048$ for \model{dp\_logreg} and $0.898 \pm 0.019$ for \model{dp\_mlp}; at $\varepsilon = 8$ that gap was largely closed ($0.958 \pm 0.025$ and $0.940 \pm 0.021$). On Diabetes, ROC AUC ranged from $0.588 \pm 0.013$ to $0.605 \pm 0.027$ for \model{dp\_logreg} and from $0.596 \pm 0.026$ to $0.600 \pm 0.025$ for \model{dp\_mlp}, below the non-private logistic ($0.638 \pm 0.027$) and MLP ($0.646 \pm 0.029$) baselines. Accuracy for the DP models on Diabetes was noisy and often below 0.5 because the validation-selected thresholds operate in a low-probability regime; this result should be read together with ROC AUC and the subgroup metrics rather than as a stand-alone summary of model quality.
+
+Membership leakage under DP-SGD did not show a consistent reduction relative to the non-private logistic and MLP baselines. Across every dataset and $\varepsilon$ value, MIA AUC for the DP models stayed between 0.501 and 0.541, while the non-private logistic and MLP baselines were already between 0.501 and 0.521. On Breast cancer at $\varepsilon = 0.5$, \model{dp\_logreg} reached $0.541 \pm 0.037$, slightly above the non-private logistic baseline ($0.517 \pm 0.015$), a difference smaller than one standard deviation. Because no differentially private random forest was trained, these runs do not test whether DP training would reduce the random forest's leakage; they show only that the DP models remain near the chance level on this attack while paying an accuracy cost at small $\varepsilon$.
+
+\begin{table}[htbp]
+\centering
+\tsize
+\caption{DP-SGD models across four privacy budgets (mean $\pm$ standard deviation across five seeds; $\delta = 10^{-5}$). The accountant's reported $\varepsilon$ is within about 0.01 of the target for most runs and is stored in \texttt{results/metrics.csv}.}
+\label{tab:dp}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\rowcolor{cprimary}\thead{Dataset} & \thead{Model} & \thead{$\varepsilon$} & \thead{Test accuracy} & \thead{ROC AUC} & \thead{MIA AUC} & \thead{MIA TPR@1\%} \\
+\midrule
+Heart disease & \model{dp\_logreg} & 0.5 & 0.722 $\pm$ 0.086 & 0.853 $\pm$ 0.072 & 0.519 $\pm$ 0.038 & 0.030 $\pm$ 0.022 \\
+Heart disease & \model{dp\_logreg} & 1 & 0.813 $\pm$ 0.033 & 0.877 $\pm$ 0.050 & 0.519 $\pm$ 0.036 & 0.027 $\pm$ 0.017 \\
+Heart disease & \model{dp\_logreg} & 3 & 0.835 $\pm$ 0.036 & 0.897 $\pm$ 0.037 & 0.513 $\pm$ 0.044 & 0.032 $\pm$ 0.021 \\
+Heart disease & \model{dp\_logreg} & 8 & 0.830 $\pm$ 0.073 & 0.901 $\pm$ 0.033 & 0.512 $\pm$ 0.048 & 0.037 $\pm$ 0.018 \\
+Heart disease & \model{dp\_mlp} & 0.5 & 0.722 $\pm$ 0.076 & 0.809 $\pm$ 0.075 & 0.520 $\pm$ 0.049 & 0.009 $\pm$ 0.011 \\
+Heart disease & \model{dp\_mlp} & 1 & 0.778 $\pm$ 0.054 & 0.879 $\pm$ 0.051 & 0.518 $\pm$ 0.051 & 0.014 $\pm$ 0.012 \\
+Heart disease & \model{dp\_mlp} & 3 & 0.826 $\pm$ 0.080 & 0.905 $\pm$ 0.057 & 0.512 $\pm$ 0.058 & 0.018 $\pm$ 0.010 \\
+Heart disease & \model{dp\_mlp} & 8 & 0.835 $\pm$ 0.093 & 0.906 $\pm$ 0.049 & 0.514 $\pm$ 0.055 & 0.013 $\pm$ 0.012 \\
+\addlinespace
+Breast cancer & \model{dp\_logreg} & 0.5 & 0.858 $\pm$ 0.048 & 0.937 $\pm$ 0.034 & 0.541 $\pm$ 0.037 & 0.012 $\pm$ 0.004 \\
+Breast cancer & \model{dp\_logreg} & 1 & 0.900 $\pm$ 0.027 & 0.974 $\pm$ 0.011 & 0.537 $\pm$ 0.028 & 0.011 $\pm$ 0.003 \\
+Breast cancer & \model{dp\_logreg} & 3 & 0.956 $\pm$ 0.019 & 0.990 $\pm$ 0.007 & 0.526 $\pm$ 0.019 & 0.016 $\pm$ 0.008 \\
+Breast cancer & \model{dp\_logreg} & 8 & 0.958 $\pm$ 0.025 & 0.991 $\pm$ 0.007 & 0.520 $\pm$ 0.016 & 0.016 $\pm$ 0.009 \\
+Breast cancer & \model{dp\_mlp} & 0.5 & 0.898 $\pm$ 0.019 & 0.958 $\pm$ 0.014 & 0.512 $\pm$ 0.026 & 0.014 $\pm$ 0.011 \\
+Breast cancer & \model{dp\_mlp} & 1 & 0.942 $\pm$ 0.018 & 0.987 $\pm$ 0.007 & 0.527 $\pm$ 0.014 & 0.021 $\pm$ 0.014 \\
+Breast cancer & \model{dp\_mlp} & 3 & 0.937 $\pm$ 0.024 & 0.989 $\pm$ 0.005 & 0.521 $\pm$ 0.012 & 0.019 $\pm$ 0.014 \\
+Breast cancer & \model{dp\_mlp} & 8 & 0.940 $\pm$ 0.021 & 0.989 $\pm$ 0.006 & 0.519 $\pm$ 0.014 & 0.015 $\pm$ 0.010 \\
+\addlinespace
+Diabetes (30-day readmission) & \model{dp\_logreg} & 0.5 & 0.566 $\pm$ 0.056 & 0.588 $\pm$ 0.013 & 0.501 $\pm$ 0.004 & 0.011 $\pm$ 0.003 \\
+Diabetes (30-day readmission) & \model{dp\_logreg} & 1 & 0.585 $\pm$ 0.052 & 0.600 $\pm$ 0.019 & 0.502 $\pm$ 0.004 & 0.011 $\pm$ 0.003 \\
+Diabetes (30-day readmission) & \model{dp\_logreg} & 3 & 0.621 $\pm$ 0.062 & 0.604 $\pm$ 0.025 & 0.502 $\pm$ 0.005 & 0.011 $\pm$ 0.002 \\
+Diabetes (30-day readmission) & \model{dp\_logreg} & 8 & 0.586 $\pm$ 0.092 & 0.605 $\pm$ 0.027 & 0.502 $\pm$ 0.005 & 0.011 $\pm$ 0.002 \\
+Diabetes (30-day readmission) & \model{dp\_mlp} & 0.5 & 0.479 $\pm$ 0.109 & 0.596 $\pm$ 0.026 & 0.503 $\pm$ 0.004 & 0.011 $\pm$ 0.001 \\
+Diabetes (30-day readmission) & \model{dp\_mlp} & 1 & 0.484 $\pm$ 0.109 & 0.600 $\pm$ 0.024 & 0.503 $\pm$ 0.004 & 0.012 $\pm$ 0.003 \\
+Diabetes (30-day readmission) & \model{dp\_mlp} & 3 & 0.435 $\pm$ 0.091 & 0.600 $\pm$ 0.025 & 0.503 $\pm$ 0.005 & 0.012 $\pm$ 0.003 \\
+Diabetes (30-day readmission) & \model{dp\_mlp} & 8 & 0.442 $\pm$ 0.069 & 0.600 $\pm$ 0.025 & 0.503 $\pm$ 0.005 & 0.012 $\pm$ 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/privacy_tradeoff.png}
+\caption{Privacy-utility and leakage trade-off under DP-SGD. Top row: mean test accuracy across seeds. Bottom row: mean membership inference ROC AUC, with the dashed line at chance ($0.5$). Open markers at ``No DP'' show the matching non-private baseline. Error bars show $\pm 1$ sample standard deviation across five seeds. Lower $\varepsilon$ denotes stronger privacy.}
+\label{fig:privacy}
+\end{figure}
+
+\subsection{Subgroup fairness}
+
+Fairness gaps were estimable only on Diabetes. Heart disease sex gaps were undefined because the female subgroup contained 9 to 17 test rows per seed, below the 20-row minimum and, in one seed, no positive female test cases. The scikit-learn copy of Breast Cancer Wisconsin contains no sensitive attribute.
+
+On Diabetes, gender TPR gaps were small for all models, ranging from $0.025 \pm 0.026$ for the non-private MLP to $0.077 \pm 0.052$ for the random forest. Gender FPR gaps ranged from $0.025 \pm 0.028$ to $0.058 \pm 0.019$, and neither gap changed monotonically across $\varepsilon$. Race gaps were considerably larger and more variable (Table~\ref{tab:fairness} and Figure~\ref{fig:fairness}). The non-private race TPR gap was $0.712 \pm 0.275$ for logistic regression, $0.610 \pm 0.350$ for the MLP, and $0.662 \pm 0.362$ for the random forest. DP models spanned $0.574 \pm 0.327$ to $0.815 \pm 0.292$ for TPR and $0.105 \pm 0.027$ to $0.160 \pm 0.072$ for FPR. Standard deviations of $0.226$ to $0.390$ across seeds are large relative to the differences between privacy budgets. The race gaps include every category with at least 20 test rows and both classes present, including \texttt{Other} and \texttt{Unknown}; the estimates therefore describe an aggregate disparity across heterogeneous groups rather than a comparison between two specific populations. The audit provides no evidence that DP-SGD systematically narrows or widens these gaps at the budgets tested.
+
+\begin{table}[htbp]
+\centering
+\tsize
+\caption{Diabetes subgroup gaps for gender and race across five seeds (mean $\pm$ standard deviation). Gaps are computed only over groups with at least 20 test rows and both classes present.}
+\label{tab:fairness}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\rowcolor{cprimary}\thead{Model} & \thead{$\varepsilon$} & \thead{Gender TPR gap} & \thead{Gender FPR gap} & \thead{Race TPR gap} & \thead{Race FPR gap} \\
+\midrule
+\model{logreg} & none & 0.029 $\pm$ 0.017 & 0.052 $\pm$ 0.015 & 0.712 $\pm$ 0.275 & 0.116 $\pm$ 0.033 \\
+\model{mlp} & none & 0.025 $\pm$ 0.026 & 0.058 $\pm$ 0.019 & 0.610 $\pm$ 0.350 & 0.157 $\pm$ 0.047 \\
+\model{rf} & none & 0.077 $\pm$ 0.052 & 0.025 $\pm$ 0.028 & 0.662 $\pm$ 0.362 & 0.118 $\pm$ 0.029 \\
+\model{dp\_logreg} & 0.5 & 0.025 $\pm$ 0.021 & 0.042 $\pm$ 0.014 & 0.700 $\pm$ 0.242 & 0.151 $\pm$ 0.056 \\
+\model{dp\_logreg} & 1 & 0.040 $\pm$ 0.035 & 0.031 $\pm$ 0.014 & 0.815 $\pm$ 0.292 & 0.105 $\pm$ 0.027 \\
+\model{dp\_logreg} & 3 & 0.034 $\pm$ 0.016 & 0.041 $\pm$ 0.011 & 0.762 $\pm$ 0.226 & 0.127 $\pm$ 0.071 \\
+\model{dp\_logreg} & 8 & 0.039 $\pm$ 0.022 & 0.048 $\pm$ 0.010 & 0.598 $\pm$ 0.386 & 0.148 $\pm$ 0.058 \\
+\model{dp\_mlp} & 0.5 & 0.065 $\pm$ 0.059 & 0.045 $\pm$ 0.015 & 0.576 $\pm$ 0.390 & 0.160 $\pm$ 0.072 \\
+\model{dp\_mlp} & 1 & 0.048 $\pm$ 0.038 & 0.046 $\pm$ 0.008 & 0.574 $\pm$ 0.327 & 0.142 $\pm$ 0.046 \\
+\model{dp\_mlp} & 3 & 0.060 $\pm$ 0.023 & 0.037 $\pm$ 0.007 & 0.608 $\pm$ 0.378 & 0.134 $\pm$ 0.072 \\
+\model{dp\_mlp} & 8 & 0.041 $\pm$ 0.010 & 0.040 $\pm$ 0.006 & 0.639 $\pm$ 0.342 & 0.146 $\pm$ 0.061 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fairness_tradeoff.png}
+\caption{Subgroup true positive rate gaps on Diabetes across privacy settings. Open markers at ``No DP'' show the matching non-private baseline. Points and error bars show the mean and $\pm 1$ sample standard deviation across five seeds. Only Diabetes had two valid subgroup attributes under the 20-row minimum.}
+\label{fig:fairness}
+\end{figure}
+
+\section{Discussion and Limitations}
+
+The results support a narrow reading. On these three datasets and under a loss-threshold attack, membership leakage was clear for the random forest but not for the non-private logistic or MLP baselines. The random forest combines low training loss with ensemble variance across bootstrap samples, and the attack separates its training and test rows on every dataset. DP-SGD kept the DP models near chance on the same attack, but because the non-private logistic and MLP baselines were already near chance, this audit cannot isolate a reduction attributable to DP. A stronger test would include a DP random forest or a regularized non-private baseline that leaks at a similar level, then compare the two under the same attack.
+
+The utility cost of DP-SGD was concentrated at small $\varepsilon$. On Heart disease and Breast cancer, performance approached the non-private range by $\varepsilon = 3$ to $8$. On Diabetes, both DP models remained below the non-private logistic and MLP baselines in ROC AUC across the tested budgets. This pattern is consistent with the small effective sample sizes and the difficulty of the readmission task, but the experiment does not identify how much of the gap comes from noise calibration, clipping, or the fixed epoch budgets. The result should not be read as a claim that DP-SGD cannot match non-private models on larger clinical cohorts.
+
+The fairness analysis is the most uncertain part of the audit. Race TPR gaps on Diabetes were large for every model, while gender gaps were smaller. Across-seed variation was substantial for race, and the race gaps aggregate several categories, including \texttt{Other} and \texttt{Unknown}. The 20-row minimum prevents the smallest categories from dominating, but it does not solve the underlying sample-size problem. The absence of an estimable Heart disease sex gap is a direct consequence of the 70/15/15 split: only 9 to 17 female patients reached the test split in each seed. A larger validation or test allocation, repeated held-out evaluations, or pooled resampling would be required to estimate that gap with acceptable precision.
+
+Several limitations bound the conclusions. The attack is a single loss-threshold method with black-box access to predicted probabilities; adaptive attacks, shadow models, canary-based auditing, and membership inference against models with stronger regularization may yield different rankings \cite{carlini2022mia,shokri2017mia}. The DP results rely on Opacus privacy accounting and its assumptions about Poisson sampling, clipping, and noise calibration; the reported $(\varepsilon, \delta)$ values apply only to \model{dp\_logreg} and \model{dp\_mlp}. Accuracy on Diabetes is sensitive to validation threshold selection, so the utility discussion emphasizes ROC AUC. The Diabetes analysis uses one fixed stratified sample of 15,000 patients after keeping one encounter per patient, which controls compute and prevents patient overlap across splits but limits generalization to the full cohort. Heart and Breast are treated as one row per patient without independent record linkage, and the audit does not evaluate any deployed clinical system.
+
+\section{Conclusion}
+
+This report presented a reproducible privacy leakage audit for small tabular clinical prediction models. Under a loss-threshold membership inference attack, random forest baselines showed clear leakage, while non-private logistic regression and MLP baselines stayed near chance. DP-SGD reduced test accuracy most at $\varepsilon = 0.5$, approached non-private utility at larger budgets on Heart disease and Breast cancer, and stayed near chance on the membership attack; no DP random forest was trained to test whether private training would reduce the random forest leakage directly. Subgroup gaps on Diabetes were small by gender and large but uncertain by race, which calls for larger held-out evaluations before drawing fairness conclusions. The full pipeline, saved results, and figures are released under the GNU General Public License v3.0 so that the protocol can be inspected and extended.
+
+\appendix
+\section{Reproducibility}
+
+The self-contained notebook \texttt{privacy\_leakage\_audit.ipynb} runs 165 configurations: 3 datasets $\times$ 5 seeds $\times$ (3 non-private baselines + 2 DP models across 4 privacy budgets). A complete notebook run took about 259 seconds on Windows with CPU only, using Python 3.12, PyTorch 2.16.0+cpu, and Opacus 1.6.0. With the default \texttt{OVERWRITE\_RESULTS = False}, completed rows in \texttt{results/metrics.csv} are reused; setting it to \texttt{True} reruns every configuration. The notebook downloads external data, fits the models, writes results, and regenerates figures in one pass.
+
+\begin{codebox}
+\# From the project root in PowerShell (activate .venv first)\\
+jupyter nbconvert -{}-to notebook -{}-execute -{}-inplace privacy\_leakage\_audit.ipynb\\
+cd report; pdflatex report.tex; pdflatex report.tex
+\end{codebox}
+
+The notebook writes per-run values to \texttt{results/metrics.csv}, aggregated mean and standard deviation to \texttt{results/summary.csv}, the run configuration to \texttt{results/run\_config.json}, and figures to \texttt{results/figures/}. The Diabetes sample is cached at \texttt{data/processed/}; raw UCI files are downloaded by the notebook data cell and excluded from version control.
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{1pt}
+\bibitem{abadi2016dp} M. Abadi, A. Chu, I. Goodfellow, H. B. McMahan, I. Mironov, K. Talwar, and L. Zhang. Deep Learning with Differential Privacy. \emph{Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS)}, 2016.
+\bibitem{carlini2021extracting} N. Carlini, F. Tram\`er, E. Wallace, M. Jagielski, A. Herbert-Voss, K. Lee, A. Roberts, T. Brown, D. Song, \"U. Erlingsson, A. Oprea, and C. Raffel. Extracting Training Data from Large Language Models. \emph{30th USENIX Security Symposium}, 2021.
+\bibitem{carlini2022mia} N. Carlini, S. Chien, M. Nasr, S. Song, A. Terzis, and F. Tram\`er. Membership Inference Attacks From First Principles. \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2022.
+\bibitem{kapoor2023leakage} S. Kapoor and A. Narayanan. Leakage and the reproducibility crisis in machine-learning-based science. \emph{Patterns}, 4(9):100804, 2023.
+\bibitem{papernot2018sok} N. Papernot, P. McDaniel, A. Sinha, and A. Thakurta. SoK: Security and Privacy in Machine Learning. \emph{IEEE European Symposium on Security and Privacy (EuroS\&P)}, 2018.
+\bibitem{pedregosa2011sklearn} F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, et al. Scikit-learn: Machine Learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\bibitem{shokri2017mia} R. Shokri, M. Stronati, C. Song, and V. Shmatikov. Membership Inference Attacks Against Machine Learning Models. \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2017.
+\bibitem{uci_breast} W. Wolberg, O. Mangasarian, N. Street, and W. Street. Breast Cancer Wisconsin (Diagnostic) [Dataset]. UCI Machine Learning Repository, 1993. \url{https://doi.org/10.24432/C5DW2B}.
+\bibitem{uci_diabetes} J. Clore, K. Cios, J. DeShazo, and B. Strack. Diabetes 130-US Hospitals for Years 1999--2008 [Dataset]. UCI Machine Learning Repository, 2014. \url{https://doi.org/10.24432/C5230J}.
+\bibitem{uci_heart} A. Janosi, W. Steinbrunn, M. Pfisterer, and R. Detrano. Heart Disease [Dataset]. UCI Machine Learning Repository, 1989. \url{https://doi.org/10.24432/C52P4X}.
+\bibitem{yeom2018privacy} S. Yeom, I. Giacomelli, M. Fredrikson, and S. Jha. Privacy Risk in Machine Learning: Analyzing the Connection to Overfitting. \emph{IEEE Computer Security Foundations Symposium (CSF)}, 2018.
+\bibitem{yousefpour2021opacus} A. Yousefpour, I. Shilov, A. Sablayrolles, D. Testuggine, K. Prasad, M. Malek, J. Nguyen, S. Ghosh, A. Bharadwaj, J. Zhao, G. Cormode, and I. Mironov. Opacus: User-Friendly Differential Privacy Library in PyTorch. arXiv:2109.12298, 2021 (revised 2022).
+\end{thebibliography}
+
+\end{document}
