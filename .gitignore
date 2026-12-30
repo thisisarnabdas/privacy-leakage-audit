@@ -20,9 +20,9 @@ notebook_exec.log
 .DS_Store
 Thumbs.db
 
-# Raw and large data: not committed. Re-create the UCI files with
-# `python scripts/download_data.py`; data/processed/ holds cached samples
-# derived from the raw data. (Breast Cancer Wisconsin ships with scikit-learn,
-# so it needs no download.) results/ and report/ are tracked.
+# Raw and large data: not committed. Re-create the UCI files by running the
+# data-acquisition cell of privacy_leakage_audit.ipynb; data/processed/ holds
+# cached samples derived from the raw data. (Breast Cancer Wisconsin ships with
+# scikit-learn, so it needs no download.) results/ and report/ are tracked.
 data/raw/
 data/processed/
